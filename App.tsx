@@ -1,20 +1,54 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import AuthNavigation from './navigation/AuthStack';
+import PatientNavigation from './navigation/PatientStack';
+import ExpertNavigation from './navigation/ExpertStack';
+import Navbar from './components/Navbar';
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { View, Text } from 'react-native';
 
-export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
+const Main = () => {
+    const { session } = useAuth();
+    /*
+    Example output of session
+
+    {
+        "access_token": "TOKEN HERE",
+        "expires_at": 1754692664,
+        ...
+        "user": {
+            "app_metadata": {...}
+            ...
+            "user_metadata": {
+                "email": "test@test.com",
+                "email_verified": true,
+                "phone_verified": false,
+                "sub": "88fb42c0-986d-4703-bf08-acc15bf967d9",
+                "user_type": "patient"
+            }
+        }
+    }
+    */
+
+    let content = <AuthNavigation />;
+    if (session) {
+        let userType: string = session.user.user_metadata.user_type?.toLowerCase();
+        if (userType === "patient") {
+            content = <PatientNavigation />
+        } else if (userType === "expert") {
+            content = <ExpertNavigation />
+        }
+    } 
+    return (
+        <View style={{ flex: 1 }}>
+          {content}
+        </View>
+    );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+    return (
+      <AuthProvider>
+          <Navbar />
+          <Main />
+      </AuthProvider>
+    );
+}
